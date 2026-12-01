@@ -54,3 +54,14 @@ console.log('ok', EXERCISES.length, 'exercises');
   assert.equal(measurePhysique(lm, new Float32Array(W * H), W, H, 'm'), null, 'empty mask fails cleanly');
 }
 console.log('physique ok');
+
+{
+  const { MUSCLES, muscleScores } = await import('./core.js');
+  const all = new Set(Object.values(MUSCLES).flatMap((m) => m.ids));
+  for (const id of all) assert.ok(byId(id), `muscle map id exists: ${id}`);
+  for (const e of EXERCISES) assert.ok(all.has(e.id), `exercise trains some muscle: ${e.id}`);
+  const ms = muscleScores({ 'bench-press': 1, 'push-ups': 0.5, dips: 0.3, 'pec-deck': 0.1 });
+  assert.equal(ms.chest, 0.6);
+  assert.equal(ms.calves, null);
+}
+console.log('muscles ok');

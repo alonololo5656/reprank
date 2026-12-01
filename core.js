@@ -155,8 +155,8 @@ export const byId = (id) => EXERCISES.find((e) => e.id === id);
 
 // Score 1.0 = intermediate standard.
 export const TIERS = [
-  ['ברזל', 0, '#7c8494'], ['ברונזה', 0.3, '#c27a3a'], ['כסף', 0.5, '#b9c2cf'], ['זהב', 0.72, '#f2c230'],
-  ['פלטינה', 1, '#3fd6c0'], ['יהלום', 1.25, '#5ea8ff'], ['אליט', 1.5, '#b26bff'], ['אגדה', 1.8, '#ff4d5e'],
+  ['ברזל', 0, '#6c7177'], ['ברונזה', 0.3, '#a5562b'], ['כסף', 0.5, '#97a1aa'], ['זהב', 0.72, '#c99a1e'],
+  ['פלטינה', 1, '#277a73'], ['יהלום', 1.25, '#2f6db0'], ['אליט', 1.5, '#7a3e9e'], ['אגדה', 1.8, '#b3202a'],
 ].map(([name, min, color]) => ({ name, min, color }));
 export const tierOf = (s) => TIERS.findLast((t) => s >= t.min);
 export const nextTier = (s) => TIERS.find((t) => t.min > s);
@@ -295,4 +295,31 @@ export function measurePhysique(lm, m, W, H, sex) {
   const taper = sex === 'f' ? (clamp01((swr - 1.1) / 0.3) + clamp01((0.9 - whr) / 0.2)) / 2 : clamp01((swr - 1.2) / 0.4);
   const score = Math.round(100 * (0.85 * taper + 0.15 * clamp01((sym - 0.85) / 0.15)));
   return { score, swr, whr, sym, rows: { shoulders, waist, hips } };
+}
+
+// ---- muscles ----
+// Exercises that train each muscle (primary movers). A muscle's score = mean of its 3 best exercise scores.
+const M = (he, side, ids) => ({ he, side, ids: ids.trim().split(/\s+/) });
+export const MUSCLES = {
+  chest: M('חזה', 'front', `bench-press incline-bench-press decline-bench-press close-grip-bench-press dumbbell-bench-press incline-dumbbell-press dumbbell-fly chest-press-machine pec-deck cable-crossover floor-press weighted-dips push-ups diamond-push-ups wide-push-ups decline-push-ups clap-push-ups archer-push-ups one-arm-push-ups dips`),
+  shoulders: M('כתפיים', 'both', `overhead-press push-press seated-dumbbell-press arnold-press machine-shoulder-press behind-the-neck-press landmine-press lateral-raise front-raise rear-delt-fly upright-row pike-push-ups handstand-push-ups handstand-hold face-pull clean-and-jerk thruster snatch power-snatch`),
+  biceps: M('יד קדמית', 'front', `barbell-curl ez-bar-curl dumbbell-curl hammer-curl preacher-curl incline-dumbbell-curl concentration-curl cable-curl chin-ups weighted-chin-ups`),
+  triceps: M('יד אחורית', 'back', `close-grip-bench-press tricep-pushdown skull-crusher overhead-tricep-extension tricep-kickback bench-dips dips weighted-dips diamond-push-ups`),
+  forearms: M('אמות', 'both', `reverse-curl wrist-curl hammer-curl dead-hang`),
+  core: M('בטן', 'front', `sit-ups crunches hanging-leg-raises toes-to-bar lying-leg-raises russian-twists ab-wheel-rollouts v-ups dragon-flags cable-crunch plank side-plank hollow-hold l-sit burpees jumping-jacks mountain-climbers`),
+  traps: M('טרפז', 'back', `barbell-shrug dumbbell-shrug rack-pull upright-row face-pull power-clean clean hang-clean snatch power-snatch deadlift`),
+  lats: M('גב רחב', 'back', `barbell-row pendlay-row dumbbell-row t-bar-row lat-pulldown seated-cable-row weighted-pull-ups weighted-chin-ups straight-arm-pulldown pull-ups chin-ups wide-pull-ups inverted-rows muscle-ups`),
+  lowerback: M('גב תחתון', 'back', `deadlift sumo-deadlift trap-bar-deadlift romanian-deadlift stiff-leg-deadlift rack-pull good-morning back-extension`),
+  glutes: M('ישבן', 'back', `hip-thrust glute-bridge hip-abduction-machine squat sumo-deadlift bulgarian-split-squat kettlebell-swing step-ups barbell-lunge dumbbell-lunge`),
+  quads: M('ירך קדמית', 'front', `squat front-squat box-squat overhead-squat zercher-squat hack-squat leg-press goblet-squat bulgarian-split-squat barbell-lunge dumbbell-lunge step-ups leg-extension bodyweight-squats jump-squats bodyweight-lunges pistol-squats wall-sit thruster clean clean-and-jerk power-clean`),
+  hamstrings: M('ירך אחורית', 'back', `romanian-deadlift stiff-leg-deadlift lying-leg-curl seated-leg-curl nordic-curls good-morning deadlift kettlebell-swing`),
+  calves: M('שוקיים', 'both', `standing-calf-raise seated-calf-raise`),
+};
+export function muscleScores(best) {
+  const out = {};
+  for (const [k, m] of Object.entries(MUSCLES)) {
+    const top = m.ids.map((id) => best[id]).filter((s) => s != null).sort((a, b) => b - a).slice(0, 3);
+    out[k] = top.length ? top.reduce((a, b) => a + b, 0) / top.length : null;
+  }
+  return out;
 }

@@ -6,86 +6,93 @@
 <title>RepRank</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<meta name="theme-color" content="#0b0d12">
+<meta name="theme-color" content="#eceee9">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <h1>RepRank</h1>
-  <span id="overall" class="badge"></span>
-</header>
-
 <main>
-  <section id="tab-rank" class="tab active">
-    <input id="search" type="search" placeholder="חפשו תרגיל (עברית / English)…" autocomplete="off">
-    <div id="cats" class="chips"></div>
-    <ul id="list" class="list"></ul>
+  <section id="tab-body" class="tab active" aria-labelledby="plateTitle">
+    <header class="plate-head">
+      <span class="mark">REPRANK</span>
+      <h1 id="plateTitle">מערכת השרירים</h1>
+    </header>
+    <div id="overall" class="overall"></div>
+    <div class="figures" id="figures"></div>
+    <ol id="key" class="key"></ol>
+
+    <h2 class="rule-head">פרופיל</h2>
+    <div class="row">
+      <label class="field">מין <select id="sex"><option value="m">גבר</option><option value="f">אישה</option></select></label>
+      <label class="field">משקל גוף (ק״ג) <input id="bw" type="number" inputmode="decimal" min="30" max="250"></label>
+    </div>
+    <p id="physLast" class="note"></p>
+    <h2 class="rule-head">היסטוריה</h2>
+    <ul id="hist" class="lines"></ul>
+    <button id="clear" class="btn quiet">מחיקת כל הנתונים</button>
   </section>
 
-  <section id="tab-cam" class="tab">
-    <div id="camEx" class="chips"></div>
-    <p id="camHint" class="muted"></p>
+  <section id="tab-rank" class="tab" aria-label="תרגילים">
+    <h1 class="screen-title">תרגילים</h1>
+    <input id="search" type="search" placeholder="חיפוש תרגיל, בעברית או English" autocomplete="off">
+    <div id="cats" class="chips" role="group" aria-label="סינון לפי שריר"></div>
+    <ul id="list" class="lines"></ul>
+  </section>
+
+  <section id="tab-cam" class="tab" aria-label="מצלמה">
+    <h1 class="screen-title">ספירת חזרות</h1>
+    <div id="camEx" class="chips" role="group" aria-label="תרגיל"></div>
+    <p id="camHint" class="note"></p>
     <div class="stage">
       <video id="video" playsinline muted></video>
       <canvas id="overlay"></canvas>
       <div class="hud"><b id="repN">0</b><span id="repForm"></span></div>
-      <div id="repTip" class="tip"></div>
+      <div id="repTip" class="tip" aria-live="polite"></div>
     </div>
-    <label id="camW" class="field" hidden>משקל (ק״ג, לא חובה — לדירוג) <input id="camWeight" type="number" inputmode="decimal" min="0"></label>
+    <label id="camW" class="field" hidden>משקל (ק״ג) — לדירוג <input id="camWeight" type="number" inputmode="decimal" min="0"></label>
     <div class="row">
-      <button id="camStart" class="primary">התחל</button>
-      <button id="camFlip">החלף מצלמה</button>
+      <button id="camStart" class="btn primary">התחל</button>
+      <button id="camFlip" class="btn">החלפת מצלמה</button>
     </div>
-    <div id="camResult"></div>
+    <label class="btn file">העלאת סרטון במקום מצלמה<input id="camFile" type="file" accept="video/*" hidden></label>
+    <div id="camResult" aria-live="polite"></div>
   </section>
 
-  <section id="tab-phys" class="tab">
-    <p class="muted">עמדו מול המצלמה, כל הגוף בפריים, בלי חולצה או בבגד צמוד, ידיים מעט מורחקות מהגוף (לא על המותניים).</p>
+  <section id="tab-phys" class="tab" aria-label="פיזיק">
+    <h1 class="screen-title">פיזיק</h1>
+    <p class="note">עמדו מול המצלמה, כל הגוף בפריים, בלי חולצה או בבגד צמוד, ידיים מעט מורחקות מהגוף.</p>
     <div class="stage"><video id="physVideo" playsinline muted></video><canvas id="physCanvas"></canvas><div id="physCount" class="count"></div></div>
     <div class="row">
-      <button id="physSnap" class="primary">צלם (טיימר 5 שנ׳)</button>
-      <label class="btn">העלאת תמונה<input id="physFile" type="file" accept="image/*" hidden></label>
+      <button id="physSnap" class="btn primary">צילום בטיימר 10 שנ׳</button>
+      <label class="btn file">העלאת תמונה<input id="physFile" type="file" accept="image/*" hidden></label>
     </div>
-    <div id="physResult"></div>
-  </section>
-
-  <section id="tab-me" class="tab">
-    <div class="card">
-      <h2>פרופיל</h2>
-      <div class="row">
-        <label class="field">מין <select id="sex"><option value="m">גבר</option><option value="f">אישה</option></select></label>
-        <label class="field">משקל גוף (ק״ג) <input id="bw" type="number" inputmode="decimal" min="30" max="250"></label>
-      </div>
-    </div>
-    <div id="meRank" class="card"></div>
-    <div class="card"><h2>שיאים</h2><ul id="bests" class="list"></ul></div>
-    <div class="card"><h2>היסטוריה</h2><ul id="hist" class="list small"></ul></div>
-    <button id="clear" class="danger">מחק את כל הנתונים</button>
+    <div id="physResult" aria-live="polite"></div>
   </section>
 </main>
 
-<dialog id="lift">
+<dialog id="lift" aria-labelledby="liftName">
   <form method="dialog" id="liftForm">
     <h2 id="liftName"></h2>
-    <p id="liftEn" class="muted"></p>
+    <p id="liftEn" class="note"></p>
     <div class="row" id="liftFields"></div>
     <div class="row">
       <label class="field">משקל גוף (ק״ג) <input id="liftBw" type="number" inputmode="decimal" min="30" max="250" required></label>
       <label class="field">מין <select id="liftSex"><option value="m">גבר</option><option value="f">אישה</option></select></label>
     </div>
-    <div id="liftResult"></div>
+    <div id="liftResult" aria-live="polite"></div>
     <div class="row">
-      <button value="save" class="primary">דרג ושמור</button>
-      <button value="cancel" formnovalidate>סגור</button>
+      <button value="save" class="btn primary">שמירת הדירוג</button>
+      <button value="cancel" class="btn" formnovalidate>סגירה</button>
     </div>
   </form>
 </dialog>
 
-<nav>
-  <button data-tab="rank" class="active">דירוג</button>
+<nav aria-label="ניווט">
+  <button data-tab="body" class="active">גוף</button>
+  <button data-tab="rank">תרגילים</button>
   <button data-tab="cam">מצלמה</button>
   <button data-tab="phys">פיזיק</button>
-  <button data-tab="me">אני</button>
 </nav>
 <script type="module" src="app.js"></script>
 </body>
