@@ -178,18 +178,38 @@ const CAM_ERR = {
 async function openCam(video, facing) {
   if (!navigator.mediaDevices?.getUserMedia) throw new Error(IN_APP ? 'פתחו את האתר בכרום או ספארי — דפדפן פנימי של אפליקציה חוסם מצלמה.' : 'הדפדפן לא תומך במצלמה.');
   let stream;
-  // Some phones reject exact sizes; fall back to looser constraints instead of failing.
-  for (const video of [{ facingMode: facing, width: { ideal: 720 }, height: { ideal: 1280 } }, { facingMode: facing }, true]) {
+  // Widest view: the sensor's native 4:3 frame (16:9 or portrait sizes crop the sides), and on the
+  // back camera the ultra-wide lens when the phone has one. Looser constraints are the fallback.
+  const wide = { aspectRatio: { ideal: 4 / 3 }, width: { ideal: 1280 }, resizeMode: { ideal: 'none' } };
+  const tries = [{ facingMode: facing, ...wide }, { facingMode: facing }, true];
+  if (facing === 'environment') {
+    const ultra = await ultraWideId();
+    if (ultra) tries.unshift({ deviceId: { exact: ultra }, ...wide });
+  }
+  for (const video of tries) {
     try { stream = await navigator.mediaDevices.getUserMedia({ video, audio: false }); break; } catch (err) {
-      if (err.name !== 'OverconstrainedError' && err.name !== 'NotReadableError' || video === true) {
+      if (err.name !== 'OverconstrainedError' && err.name !== 'NotReadableError' && err.name !== 'NotFoundError' || video === true) {
         throw new Error((CAM_ERR[err.name] ?? err.message) + (IN_APP ? ' אם פתחתם מתוך אפליקציה — פתחו בכרום או ספארי.' : ''));
       }
     }
   }
+  // Zoom all the way out where the browser exposes zoom (Android Chrome).
+  const track = stream.getVideoTracks()[0], zoom = track.getCapabilities?.().zoom;
+  if (zoom) await track.applyConstraints({ advanced: [{ zoom: zoom.min }] }).catch(() => {});
   video.srcObject = stream;
   await video.play();
+  fitStage(video);
   video.parentElement.classList.toggle('mirror', facing === 'user');
 }
+// Labels are only readable after permission was granted once; until then this finds nothing.
+async function ultraWideId() {
+  try {
+    const cams = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput');
+    return cams.find((d) => /ultra|0[.,]5|wide/i.test(d.label) && !/front|user/i.test(d.label))?.deviceId;
+  } catch { return null; }
+}
+// Size the frame to the camera's own shape so nothing is letterboxed or cropped.
+const fitStage = (video) => { if (video.videoWidth) video.parentElement.style.aspectRatio = `${video.videoWidth} / ${video.videoHeight}`; };
 const closeCam = (video) => {
   video.srcObject?.getTracks().forEach((t) => t.stop());
   video.srcObject = null;
@@ -236,7 +256,7 @@ async function startCam(file) {
     } else await openCam(video, facing);
     $('#repTip').textContent = 'טוען מודל…';
     videoLm ??= await landmarker({ runningMode: 'VIDEO' });
-    if (file) { video.currentTime = 0; await video.play(); video.onended = () => stopCam(true); }
+    if (file) { video.currentTime = 0; await video.play(); fitStage(video); video.onended = () => stopCam(true); }
   } catch (err) {
     closeCam(video);
     $('#repTip').textContent = '';
