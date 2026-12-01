@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RepRank</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<meta name="theme-color" content="#0b0d12">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>RepRank</h1>
+  <span id="overall" class="badge"></span>
+</header>
+
+<main>
+  <section id="tab-rank" class="tab active">
+    <input id="search" type="search" placeholder="חפשו תרגיל (עברית / English)…" autocomplete="off">
+    <div id="cats" class="chips"></div>
+    <ul id="list" class="list"></ul>
+  </section>
+
+  <section id="tab-cam" class="tab">
+    <div id="camEx" class="chips"></div>
+    <p id="camHint" class="muted"></p>
+    <div class="stage">
+      <video id="video" playsinline muted></video>
+      <canvas id="overlay"></canvas>
+      <div class="hud"><b id="repN">0</b><span id="repForm"></span></div>
+      <div id="repTip" class="tip"></div>
+    </div>
+    <label id="camW" class="field" hidden>משקל (ק״ג, לא חובה — לדירוג) <input id="camWeight" type="number" inputmode="decimal" min="0"></label>
+    <div class="row">
+      <button id="camStart" class="primary">התחל</button>
+      <button id="camFlip">החלף מצלמה</button>
+    </div>
+    <div id="camResult"></div>
+  </section>
+
+  <section id="tab-phys" class="tab">
+    <p class="muted">עמדו מול המצלמה, כל הגוף בפריים, בלי חולצה או בבגד צמוד, ידיים מעט מורחקות מהגוף (לא על המותניים).</p>
+    <div class="stage"><video id="physVideo" playsinline muted></video><canvas id="physCanvas"></canvas><div id="physCount" class="count"></div></div>
+    <div class="row">
+      <button id="physSnap" class="primary">צלם (טיימר 5 שנ׳)</button>
+      <label class="btn">העלאת תמונה<input id="physFile" type="file" accept="image/*" hidden></label>
+    </div>
+    <div id="physResult"></div>
+  </section>
+
+  <section id="tab-me" class="tab">
+    <div class="card">
+      <h2>פרופיל</h2>
+      <div class="row">
+        <label class="field">מין <select id="sex"><option value="m">גבר</option><option value="f">אישה</option></select></label>
+        <label class="field">משקל גוף (ק״ג) <input id="bw" type="number" inputmode="decimal" min="30" max="250"></label>
+      </div>
+    </div>
+    <div id="meRank" class="card"></div>
+    <div class="card"><h2>שיאים</h2><ul id="bests" class="list"></ul></div>
+    <div class="card"><h2>היסטוריה</h2><ul id="hist" class="list small"></ul></div>
+    <button id="clear" class="danger">מחק את כל הנתונים</button>
+  </section>
+</main>
+
+<dialog id="lift">
+  <form method="dialog" id="liftForm">
+    <h2 id="liftName"></h2>
+    <p id="liftEn" class="muted"></p>
+    <div class="row" id="liftFields"></div>
+    <div class="row">
+      <label class="field">משקל גוף (ק״ג) <input id="liftBw" type="number" inputmode="decimal" min="30" max="250" required></label>
+      <label class="field">מין <select id="liftSex"><option value="m">גבר</option><option value="f">אישה</option></select></label>
+    </div>
+    <div id="liftResult"></div>
+    <div class="row">
+      <button value="save" class="primary">דרג ושמור</button>
+      <button value="cancel" formnovalidate>סגור</button>
+    </div>
+  </form>
+</dialog>
+
+<nav>
+  <button data-tab="rank" class="active">דירוג</button>
+  <button data-tab="cam">מצלמה</button>
+  <button data-tab="phys">פיזיק</button>
+  <button data-tab="me">אני</button>
+</nav>
+<script type="module" src="app.js"></script>
+</body>
+</html>
