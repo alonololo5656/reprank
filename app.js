@@ -157,7 +157,24 @@ $('#lift').onclose = () => {
 // ---- profile ----
 $('#sex').onchange = () => { db.profile.sex = $('#sex').value; save(); };
 $('#bw').onchange = () => { db.profile.bw = +$('#bw').value || ''; save(); };
-$('#clear').onclick = () => { if (confirm('למחוק את כל הדירוגים וההיסטוריה? אי אפשר לשחזר.')) { db = fresh(); save(); } };
+// Two taps instead of confirm(): some browsers and installed web apps silently block native dialogs.
+let armed;
+$('#clear').onclick = () => {
+  const btn = $('#clear');
+  if (!armed) {
+    btn.textContent = 'לחצו שוב למחיקה סופית (אי אפשר לשחזר)';
+    btn.classList.add('armed');
+    armed = setTimeout(() => { armed = null; btn.textContent = 'מחיקת כל הנתונים'; btn.classList.remove('armed'); }, 4000);
+    return;
+  }
+  clearTimeout(armed);
+  armed = null;
+  db = fresh();
+  save();
+  btn.textContent = 'הנתונים נמחקו';
+  btn.classList.remove('armed');
+  setTimeout(() => (btn.textContent = 'מחיקת כל הנתונים'), 2500);
+};
 
 // ---- pose model (MediaPipe, loaded on first use) ----
 const V = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';

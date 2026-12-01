@@ -84,6 +84,7 @@ input[type=search] { width: 100%; margin-top: 2px; }
 .btn.primary { background: var(--ink); color: var(--paper); }
 .btn.primary:hover { background: #33373c; }
 .btn.quiet { border-color: var(--hair); color: var(--ink-2); width: 100%; margin-top: 24px; }
+.btn.quiet.armed { background: var(--legend); border-color: var(--legend); color: #fff; }
 .btn.file { width: 100%; margin-top: 10px; border-style: dashed; }
 :focus-visible { outline: 2.5px solid var(--legend); outline-offset: 2px; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
