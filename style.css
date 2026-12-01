@@ -48,27 +48,19 @@ h1, h2 { margin: 0; font-weight: 700; }
 /* figures */
 .figures { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 8px; }
 .figures figure { margin: 0; text-align: center; }
-.figures svg { width: 100%; height: auto; max-height: 52vh; display: block; margin: 0 auto; overflow: visible; }
+.figures svg { width: 100%; height: auto; max-height: 58vh; display: block; margin: 0 auto; overflow: visible; }
 .figures figcaption { font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--hair); padding-top: 4px; margin: 0 18%; }
-.figures [data-m] { cursor: pointer; transition: opacity .2s; }
-.figures.focus [data-m]:not(.on) { opacity: .28; }
-.figures .on { stroke: var(--ink); stroke-width: 1.2; }
-.marker circle { fill: var(--paper); stroke: var(--ink); stroke-width: .8; }
-.marker text { font: 700 6.2px Rubik, sans-serif; fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: center; margin: 12px 0 0; font-size: 13px; font-weight: 600; }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.legend i { width: 12px; height: 12px; display: inline-block; }
+.legend i.unranked { background: var(--untrained); }
 
 /* key */
 .key { list-style: none; margin: 14px 0 0; padding: 0; border-top: var(--rule) solid var(--line); }
-.key > li { border-bottom: 1px solid var(--hair); }
-.key .row-btn {
-  all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: baseline; gap: 8px;
-  padding: 11px 2px; cursor: pointer; min-height: 44px;
-}
-.key .n { width: 1.6em; font-weight: 700; color: var(--ink-2); }
+.key li { display: flex; align-items: baseline; gap: 8px; padding: 10px 2px; border-bottom: 1px solid var(--hair); }
 .key .name { font-weight: 600; }
 .key .lead { flex: 1; border-bottom: 2px dotted var(--hair); transform: translateY(-4px); }
-.key .detail { padding: 0 2px 12px 2px; }
-.key .detail ul { list-style: none; margin: 0 0 10px; padding: 0; }
-.key .detail li { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; color: var(--ink-2); }
 
 .tag {
   display: inline-block; min-width: 4.2em; text-align: center; padding: 2px 8px;

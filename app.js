@@ -30,7 +30,7 @@ function showTab(name) {
 document.querySelectorAll('nav button').forEach((b) => (b.onclick = () => showTab(b.dataset.tab)));
 
 // ---- body chart ----
-// Stylised figure on a 100×184 grid. Each muscle is a set of flat shapes; markers carry the key number.
+// Stylised figure on a 100×184 grid. Each muscle is a set of flat shapes filled with its rank colour.
 const SKIN = `<circle cx="50" cy="13" r="9"/><rect x="45" y="20" width="10" height="9"/><rect x="34" y="28" width="32" height="60" rx="8"/>
   <rect x="35" y="80" width="30" height="16" rx="6"/><circle cx="18" cy="95" r="4"/><circle cx="82" cy="95" r="4"/>
   <rect x="35" y="88" width="14" height="50" rx="7"/><rect x="51" y="88" width="14" height="50" rx="7"/>
@@ -58,21 +58,19 @@ const SHAPES = {
     calves: '<ellipse cx="42" cy="157" rx="6" ry="15"/><ellipse cx="58" cy="157" rx="6" ry="15"/>',
   },
 };
-// Key order and where each number sits (one marker per muscle).
+// Order of the muscle list under the figures.
 const ORDER = [
   ['chest', 'front', 43, 39], ['shoulders', 'front', 29, 37], ['biceps', 'front', 23, 55], ['forearms', 'front', 19.5, 79],
   ['core', 'front', 50, 66], ['quads', 'front', 42, 112], ['calves', 'front', 42, 157],
   ['traps', 'back', 50, 34], ['lats', 'back', 39, 56], ['triceps', 'back', 77, 55], ['lowerback', 'back', 50, 75],
   ['glutes', 'back', 43, 95], ['hamstrings', 'back', 58, 122],
 ];
-let focus = null;
 function figure(side, ms) {
   const parts = Object.entries(SHAPES[side]).map(([m, s]) => {
     const t = ms[m] == null ? null : tierOf(ms[m]);
-    return `<g data-m="${m}" class="${focus === m ? 'on' : ''}" fill="${t ? t.color : 'var(--untrained)'}"><title>${MUSCLES[m].he}: ${t ? t.name : 'לא דורג'}</title>${s}</g>`;
+    return `<g fill="${t ? t.color : 'var(--untrained)'}"><title>${MUSCLES[m].he}: ${t ? t.name : 'לא דורג'}</title>${s}</g>`;
   }).join('');
-  const marks = ORDER.map(([m, sd, x, y], i) => (sd === side ? `<g class="marker" data-m="${m}"><circle cx="${x}" cy="${y}" r="4.4"/><text x="${x}" y="${y + .3}">${i + 1}</text></g>` : '')).join('');
-  return `<figure><svg viewBox="0 0 100 184" role="img" aria-label="${side === 'front' ? 'מלפנים' : 'מאחור'}"><g fill="var(--paper-2)">${SKIN}</g>${parts}${marks}</svg>
+  return `<figure><svg viewBox="0 0 100 184" role="img" aria-label="${side === 'front' ? 'מלפנים' : 'מאחור'}"><g fill="var(--paper-2)">${SKIN}</g>${parts}</svg>
     <figcaption>${side === 'front' ? 'מלפנים' : 'מאחור'}</figcaption></figure>`;
 }
 function renderBody() {
@@ -84,15 +82,9 @@ function renderBody() {
     : `<div><span class="tiername"><i class="swatch" style="background:${tierOf(o).color}"></i>${tierOf(o).name}</span>
        <span class="sub">${ranked.length} מתוך 13 שרירים · טופ ${fmtTop(o)}% (הערכה)</span></div>
        <span class="num" style="font-variation-settings:'wght' ${weightFor(o)}">${o.toFixed(2)}</span>`;
-  $('#figures').className = 'figures' + (focus ? ' focus' : '');
   $('#figures').innerHTML = figure('front', ms) + figure('back', ms);
-  $('#key').innerHTML = ORDER.map(([m], i) => {
-    const open = focus === m;
-    const tops = open ? MUSCLES[m].ids.filter((id) => b[id] != null).sort((x, y) => b[y] - b[x]).slice(0, 3) : [];
-    return `<li><button class="row-btn" data-m="${m}" aria-expanded="${open}"><span class="n">${i + 1}</span><span class="name">${MUSCLES[m].he}</span><span class="lead"></span>${tag(ms[m])}</button>
-      ${open ? `<div class="detail"><ul>${tops.map((id) => `<li><span>${byId(id).he}</span>${tag(b[id])}</li>`).join('') || '<li>עוד לא דירגת תרגיל לשריר הזה.</li>'}</ul>
-      <button class="btn" data-goto="${m}">תרגילים ל${MUSCLES[m].he}</button></div>` : ''}</li>`;
-  }).join('');
+  $('#legend').innerHTML = TIERS.map((t) => `<span><i style="background:${t.color}"></i>${t.name}</span>`).join('') + '<span><i class="unranked"></i>לא דורג</span>';
+  $('#key').innerHTML = ORDER.map(([m]) => `<li><span class="name">${MUSCLES[m].he}</span><span class="lead"></span>${tag(ms[m])}</li>`).join('');
   $('#sex').value = db.profile.sex;
   $('#bw').value = db.profile.bw;
   const ph = db.phys.at(-1);
@@ -101,14 +93,6 @@ function renderBody() {
     .map((e) => `<li><span>${byId(e.id)?.he ?? e.id}<span class="en">${date(e.t)} · ${e.d}</span></span>${tag(e.s)}</li>`).join('')
     || '<li class="empty">אין עדיין.</li>';
 }
-const toggleFocus = (m) => { focus = focus === m ? null : m; renderBody(); };
-$('#figures').onclick = (e) => { const g = e.target.closest('[data-m]'); toggleFocus(g ? g.dataset.m : null); };
-$('#key').onclick = (e) => {
-  const go = e.target.closest('[data-goto]');
-  if (go) { pickCat(go.dataset.goto); showTab('rank'); return; }
-  const r = e.target.closest('.row-btn');
-  if (r) toggleFocus(r.dataset.m);
-};
 
 // ---- exercise list ----
 let cat = 'all';
