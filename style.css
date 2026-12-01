@@ -1,6 +1,6 @@
 :root {
   --paper: #eceee9;
-  --paper-2: #e0e3dd;
+  --paper-2: #e2e5e2;
   --untrained: #cdd1ca;
   --ink: #1c1e21;
   --ink-2: #4b5056;
@@ -53,8 +53,8 @@ h1, h2 { margin: 0; font-weight: 700; }
 
 .legend { display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: center; margin: 12px 0 0; font-size: 13px; font-weight: 600; }
 .legend span { display: inline-flex; align-items: center; gap: 5px; }
-.legend i { width: 12px; height: 12px; display: inline-block; }
-.legend i.unranked { background: var(--untrained); }
+.legend i { width: 14px; height: 14px; display: inline-block; border-radius: 2px; }
+.legend i.unranked { background: repeating-linear-gradient(45deg, #cfd2ce 0 2px, #a8aca7 2px 3px); }
 
 /* key */
 .key { list-style: none; margin: 14px 0 0; padding: 0; border-top: var(--rule) solid var(--line); }
@@ -64,8 +64,9 @@ h1, h2 { margin: 0; font-weight: 700; }
 
 .tag {
   display: inline-block; min-width: 4.2em; text-align: center; padding: 2px 8px;
-  font-size: 13px; font-weight: 700; color: var(--fg, #fff); background: var(--c, var(--untrained));
+  font-size: 13px; font-weight: 700; color: #fff; border-radius: 2px; text-shadow: 0 1px 1px rgb(0 0 0 / .35);
 }
+.tag.light { color: var(--ink); text-shadow: 0 1px 0 rgb(255 255 255 / .4); }
 .tag.none { color: var(--ink-2); background: transparent; border: 1px dashed var(--hair); }
 
 .rule-head { font-size: 15px; font-weight: 700; border-bottom: var(--rule) solid var(--line); padding: 28px 0 6px; margin-bottom: 4px; }
@@ -112,7 +113,7 @@ input[type=search] { width: 100%; margin-top: 2px; }
 .swatch { display: inline-block; width: .7em; height: .7em; margin-inline-end: .3em; vertical-align: baseline; }
 .result .score { font-size: 15px; font-weight: 600; }
 .scale { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; margin: 12px 0 6px; }
-.scale i { height: 10px; background: var(--c); opacity: .22; }
+.scale i { height: 10px; opacity: .22; }
 .scale i.hit { opacity: 1; }
 .result p { margin: 4px 0 0; color: var(--ink-2); }
 .big { font-size: 44px; font-weight: 800; line-height: 1; }

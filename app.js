@@ -11,9 +11,9 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catc
 const tag = (s) => {
   if (s == null) return '<span class="tag none">לא דורג</span>';
   const t = tierOf(s);
-  return `<span class="tag" style="--c:${t.color};--fg:${LIGHT.has(t.name) ? 'var(--ink)' : '#fff'}">${t.name}</span>`;
+  return `<span class="tag${t.light ? ' light' : ''}" style="background:linear-gradient(150deg, color-mix(in oklab, ${t.hi} 40%, ${t.color}), ${t.color} 50%, ${t.lo})">${t.name}</span>`;
 };
-const LIGHT = new Set(['כסף', 'זהב']); // light inks take dark text for contrast
+const sheen = (t) => `linear-gradient(150deg, ${t.hi}, ${t.color} 48%, ${t.lo})`;
 const fmtTop = (s) => { const p = topPercent(s); return p < 1 ? p.toFixed(1) : Math.round(p); };
 const best = () => { const m = {}; for (const e of db.log) if (!(m[e.id] >= e.s)) m[e.id] = e.s; return m; };
 const date = (t) => new Date(t).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' });
@@ -65,10 +65,14 @@ const ORDER = [
   ['traps', 'back', 50, 34], ['lats', 'back', 39, 56], ['triceps', 'back', 77, 55], ['lowerback', 'back', 50, 75],
   ['glutes', 'back', 43, 95], ['hamstrings', 'back', 58, 122],
 ];
+// Shared SVG defs: a lit-from-above sheen per rank, and a hatch for muscles not ranked yet.
+const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${TIERS.map((t, i) =>
+  `<linearGradient id="t${i}" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="${t.hi}"/><stop offset=".55" stop-color="${t.color}"/><stop offset="1" stop-color="${t.lo}"/></linearGradient>`).join('')}
+  <pattern id="hatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="3" fill="#cfd2ce"/><rect width="1" height="3" fill="#a8aca7"/></pattern></defs></svg>`;
 function figure(side, ms) {
   const parts = Object.entries(SHAPES[side]).map(([m, s]) => {
     const t = ms[m] == null ? null : tierOf(ms[m]);
-    return `<g fill="${t ? t.color : 'var(--untrained)'}"><title>${MUSCLES[m].he}: ${t ? t.name : 'לא דורג'}</title>${s}</g>`;
+    return `<g fill="${t ? `url(#t${TIERS.indexOf(t)})` : 'url(#hatch)'}"><title>${MUSCLES[m].he}: ${t ? t.name : 'לא דורג'}</title>${s}</g>`;
   }).join('');
   return `<figure><svg viewBox="0 0 100 184" role="img" aria-label="${side === 'front' ? 'מלפנים' : 'מאחור'}"><g fill="var(--paper-2)">${SKIN}</g>${parts}</svg>
     <figcaption>${side === 'front' ? 'מלפנים' : 'מאחור'}</figcaption></figure>`;
@@ -79,11 +83,11 @@ function renderBody() {
   $('#overall').className = o == null ? 'overall empty' : 'overall';
   $('#overall').innerHTML = o == null
     ? 'עוד אין דירוגים. דרגו תרגיל בלשונית "תרגילים" או ספרו חזרות במצלמה, והשרירים יתמלאו בצבע הדרגה.'
-    : `<div><span class="tiername"><i class="swatch" style="background:${tierOf(o).color}"></i>${tierOf(o).name}</span>
+    : `<div><span class="tiername"><i class="swatch" style="background:${sheen(tierOf(o))}"></i>${tierOf(o).name}</span>
        <span class="sub">${ranked.length} מתוך 13 שרירים · טופ ${fmtTop(o)}% (הערכה)</span></div>
        <span class="num" style="font-variation-settings:'wght' ${weightFor(o)}">${o.toFixed(2)}</span>`;
-  $('#figures').innerHTML = figure('front', ms) + figure('back', ms);
-  $('#legend').innerHTML = TIERS.map((t) => `<span><i style="background:${t.color}"></i>${t.name}</span>`).join('') + '<span><i class="unranked"></i>לא דורג</span>';
+  $('#figures').innerHTML = DEFS + figure('front', ms) + figure('back', ms);
+  $('#legend').innerHTML = TIERS.map((t) => `<span><i style="background:${sheen(t)}"></i>${t.name}</span>`).join('') + '<span><i class="unranked"></i>לא דורג</span>';
   $('#key').innerHTML = ORDER.map(([m]) => `<li><span class="name">${MUSCLES[m].he}</span><span class="lead"></span>${tag(ms[m])}</li>`).join('');
   $('#sex').value = db.profile.sex;
   $('#bw').value = db.profile.bw;
@@ -125,8 +129,8 @@ function resultCard(ex, v) {
       ? `ל${n.name} צריך 1RM של ${Math.ceil(need)} ק״ג (עכשיו ${Math.round(oneRM(v.weight, v.reps))}).`
       : `ל${n.name} צריך ${Math.ceil(need)} ${ex.type === 't' ? 'שניות' : 'חזרות'}.`;
   }
-  return `<div class="result" style="--c:${t.color}"><div class="tierline"><span class="tiername"><i class="swatch" style="background:${t.color}"></i>${t.name}</span><span class="score">ציון ${s.toFixed(2)} · טופ ${fmtTop(s)}%</span></div>
-    <div class="scale" aria-hidden="true">${TIERS.map((x, i) => `<i class="${i <= idx ? 'hit' : ''}" style="--c:${x.color}"></i>`).join('')}</div><p>${next}</p></div>`;
+  return `<div class="result" style="--c:${t.color}"><div class="tierline"><span class="tiername"><i class="swatch" style="background:${sheen(t)}"></i>${t.name}</span><span class="score">ציון ${s.toFixed(2)} · טופ ${fmtTop(s)}%</span></div>
+    <div class="scale" aria-hidden="true">${TIERS.map((x, i) => `<i class="${i <= idx ? 'hit' : ''}" style="background:${sheen(x)}"></i>`).join('')}</div><p>${next}</p></div>`;
 }
 function openLift(id) {
   cur = byId(id);
@@ -405,7 +409,7 @@ async function analyze(src) {
   const t = tierOf(res.score / 55), ideal = db.profile.sex === 'f' ? 1.4 : 1.6;
   const tip = res.swr < ideal - 0.15 ? 'כדי לשפר V: כתפיים צדדיות (הרחקות), מתח רחב וחתירות, ולהקטין היקף מותניים.'
     : res.sym < 0.9 ? 'יש חוסר סימטריה — ודאו שאתם עומדים ישר מול המצלמה, ואם זה נשאר, עבדו חד-צדדי.' : 'פרופורציות מצוינות.';
-  $('#physResult').innerHTML = `<div class="result" style="--c:${t.color}"><div class="tierline"><span class="tiername"><i class="swatch" style="background:${t.color}"></i>${t.name}</span><span class="big">${res.score}<small>/100</small></span></div>
+  $('#physResult').innerHTML = `<div class="result" style="--c:${t.color}"><div class="tierline"><span class="tiername"><i class="swatch" style="background:${sheen(t)}"></i>${t.name}</span><span class="big">${res.score}<small>/100</small></span></div>
     <p>כתפיים÷מותניים <b>${res.swr.toFixed(2)}</b> (אידיאל ~${ideal}) · סימטריה <b>${Math.round(res.sym * 100)}%</b>${db.profile.sex === 'f' ? ` · מותניים÷ירכיים <b>${res.whr.toFixed(2)}</b>` : ''}</p>
     <p>${tip}</p><p>מודד פרופורציות מהצללית בלבד, לא מסת שריר או אחוז שומן.</p></div>`;
 }

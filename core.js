@@ -154,10 +154,14 @@ export const EXERCISES = [];
 export const byId = (id) => EXERCISES.find((e) => e.id === id);
 
 // Score 1.0 = intermediate standard.
+// Ordered scale: metals first (iron → gold), then gems; lightness and chroma both rise toward the top.
+// hi/lo are the highlight and shadow stops used for the metallic sheen; light tiers take dark text.
 export const TIERS = [
-  ['ברזל', 0, '#6c7177'], ['ברונזה', 0.3, '#a5562b'], ['כסף', 0.5, '#97a1aa'], ['זהב', 0.72, '#c99a1e'],
-  ['פלטינה', 1, '#277a73'], ['יהלום', 1.25, '#2f6db0'], ['אליט', 1.5, '#7a3e9e'], ['אגדה', 1.8, '#b3202a'],
-].map(([name, min, color]) => ({ name, min, color }));
+  ['ברזל', 0, '#5e646a', '#929699', '#3d4349'], ['ברונזה', 0.3, '#b76935', '#d7a98e', '#934400'],
+  ['כסף', 0.5, '#b1bcc5', '#ecf3f8', '#8b97a0', 1], ['זהב', 0.72, '#ecb936', '#fff2b5', '#c69200', 1],
+  ['פלטינה', 1, '#5eb6b0', '#b8e5e1', '#2f918c', 1], ['יהלום', 1.25, '#3689dd', '#94beef', '#0063b9'],
+  ['אליט', 1.5, '#7f43c1', '#a78cd1', '#5e0f9e'], ['אגדה', 1.8, '#d4212d', '#e78a83', '#ac0000'],
+].map(([name, min, color, hi, lo, light]) => ({ name, min, color, hi, lo, light: !!light }));
 export const tierOf = (s) => TIERS.findLast((t) => s >= t.min);
 export const nextTier = (s) => TIERS.find((t) => t.min > s);
 
